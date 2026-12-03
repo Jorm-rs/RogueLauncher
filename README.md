@@ -10,4 +10,7 @@ On Windows, run `.\build.ps1`. It creates `RogueLauncher.exe` with the .NET Fram
 
 ## Process access
 
+The listener looks for the standard `Rogue Squadron.EXE` process and retries every half second. It identifies the process by its Windows process name, without requiring a module query, then opens it for the memory access needed by IGT and level reset. If Windows denies memory access, the status line reports that separately.
+
 The timer reads the game's float at `0x00704CDC`. Level reset is supported for the 32-bit 1.01.00 executable layout and writes mission-state and life-count data only. It does not inject a DLL or patch executable instructions.
+

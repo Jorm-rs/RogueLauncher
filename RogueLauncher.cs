@@ -62,7 +62,37 @@ namespace RogueLauncher
         {
             if(game!=null){try{if(!game.HasExited)return;}catch{} DetachGame();}
             if(DateTime.UtcNow<nextScan)return; nextScan=DateTime.UtcNow.AddMilliseconds(500);
-            foreach(Process p in Process.GetProcessesByName("Rogue Squadron")){try{p.Refresh();if(p.HasExited||!String.Equals(Path.GetFileName(p.MainModule.FileName),"Rogue Squadron.EXE",StringComparison.OrdinalIgnoreCase)){p.Dispose();continue;}game=p;game.EnableRaisingEvents=true;game.Exited+=GameExited;memory=OpenProcess(ReadWriteAccess,false,game.Id);hud.Attach(game);resetButton.Enabled=memory!=IntPtr.Zero;processStatus.Text=memory==IntPtr.Zero?"Game detected; process access unavailable.":"Rogue Squadron detected and attached.";igtTimer.Start();return;}catch{p.Dispose();}}
+            string attachFailure=null;
+            foreach(Process p in Process.GetProcessesByName("Rogue Squadron"))
+            {
+                try
+                {
+                    p.Refresh();
+                    if(p.HasExited){p.Dispose();continue;}
+
+                    // GetProcessesByName already matches the executable name.
+                    // Avoid MainModule here: Windows can deny module queries even
+                    // when the process itself is readable and writable.
+                    game=p;
+                    game.EnableRaisingEvents=true;
+                    game.Exited+=GameExited;
+                    memory=OpenProcess(ReadWriteAccess,false,game.Id);
+                    hud.Attach(game);
+                    resetButton.Enabled=memory!=IntPtr.Zero;
+                    processStatus.Text=memory==IntPtr.Zero
+                        ?"Rogue Squadron detected; process memory access is unavailable."
+                        :"Rogue Squadron detected and attached.";
+                    igtTimer.Start();
+                    return;
+                }
+                catch(Exception ex)
+                {
+                    if(game==p){game=null;CloseGameHandle();hud.Detach();resetButton.Enabled=false;}
+                    p.Dispose();
+                    attachFailure="Rogue Squadron was found, but attachment failed: "+ex.Message;
+                }
+            }
+            processStatus.Text=attachFailure??"Listening for Rogue Squadron...";
         }
         private void DetachGame(){igtTimer.Stop();CloseGameHandle();hud.Detach();if(game!=null){game.Dispose();game=null;}resetButton.Enabled=false;processStatus.Text="Waiting for Rogue Squadron...";}
         private void GameExited(object s,EventArgs e){if(IsDisposed||!IsHandleCreated)return;try{BeginInvoke((MethodInvoker)delegate{DetachGame();});}catch{}}

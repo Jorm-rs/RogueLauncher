@@ -44,6 +44,7 @@ namespace RogueLauncher
         private bool capturingHotkey;
         private bool resetKeyWasDown;
         private bool loadingSettings;
+        private bool igtReadSuccessfully;
 
         internal LauncherForm()
         {
@@ -159,7 +160,7 @@ namespace RogueLauncher
 
             Controls.Add(new Label
             {
-                Text = "Displays in-game time and resets the current level with three lives.",
+                Text = "Displays in-game time and can reset the current level.",
                 Location = new Point(16, 123),
                 Size = new Size(448, 22),
                 ForeColor = Color.FromArgb(166, 184, 191)
@@ -421,6 +422,7 @@ namespace RogueLauncher
                     game.Exited += GameExited;
                     memory = OpenProcess(ReadWriteAccess, false, game.Id);
                     hud.Attach(game);
+                    igtReadSuccessfully = false;
                     resetButton.Enabled = memory != IntPtr.Zero;
                     igtTimer.Start();
                     SetProcessStatus(memory == IntPtr.Zero
@@ -455,6 +457,7 @@ namespace RogueLauncher
             igtTimer.Stop();
             CloseGameHandle();
             hud.Detach();
+            igtReadSuccessfully = false;
             if (game != null) { game.Dispose(); game = null; }
             resetButton.Enabled = false;
             resetKeyWasDown = false;
@@ -472,9 +475,22 @@ namespace RogueLauncher
         {
             if (game == null || memory == IntPtr.Zero) return;
             UIntPtr bytesRead;
-            if (!ReadProcessMemory(memory, new IntPtr(0x00704CDC), timerBytes, new UIntPtr(4), out bytesRead) || bytesRead.ToUInt64() != 4) return;
+            if (!ReadProcessMemory(memory, new IntPtr(0x00704CDC), timerBytes, new UIntPtr(4), out bytesRead) || bytesRead.ToUInt64() != 4)
+            {
+                if (!igtReadSuccessfully) SetProcessStatus("Game attached; waiting for IGT timer data.", true);
+                return;
+            }
             float seconds = BitConverter.ToSingle(timerBytes, 0);
-            if (Single.IsNaN(seconds) || Single.IsInfinity(seconds) || Math.Abs((double)seconds) > 86400) return;
+            if (Single.IsNaN(seconds) || Single.IsInfinity(seconds) || Math.Abs((double)seconds) > 86400)
+            {
+                if (!igtReadSuccessfully) SetProcessStatus("Game attached; waiting for a valid IGT value.", true);
+                return;
+            }
+            if (!igtReadSuccessfully)
+            {
+                igtReadSuccessfully = true;
+                SetProcessStatus("Rogue Squadron attached · IGT data live.", true);
+            }
             hud.SetTime(seconds);
         }
 

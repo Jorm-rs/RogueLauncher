@@ -1,5 +1,5 @@
 # RogueLauncher
 
-Minimal companion: standard Rogue Squadron process listener, IGT corner/background selectors, and level reset restoring three lives. The listener polls every half second and does not rely on reading process module metadata to identify the game.
+Compact Windows companion for the standard Rogue Squadron executable. It listens for the game, displays configurable IGT, and resets the current level with three lives using a button or a configurable foreground hotkey (default § / Shift+3).
 
-Run `RogueLauncher.exe`; settings are stored beside it in `display.ini`. Build on Windows with `./build.ps1`.
+Preferences are stored in `display.ini` beside the launcher. Build on Windows with `./build.ps1`; see [README.md](README.md) for use and supported game details.

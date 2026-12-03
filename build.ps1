@@ -8,7 +8,7 @@ if (-not (Test-Path $compilerPath)) {
     throw 'The Windows .NET Framework C# compiler was not found.'
 }
 
-$sourcePath = Join-Path $PSScriptRoot 'RogueSquadronDirectLauncher.cs'
+$launcherSourcePath = Join-Path $PSScriptRoot 'RogueLauncher.cs'
 $hudSourcePath = Join-Path $PSScriptRoot 'GameHudOverlay.cs'
 $dumpSourcePath = Join-Path $PSScriptRoot 'ProcessMemoryDump.cs'
 $manifestPath = Join-Path $PSScriptRoot 'app.manifest'
@@ -26,7 +26,7 @@ $compilerArgs = @(
     '/r:System.Windows.Forms.dll',
     '/r:System.Drawing.dll',
     '/r:System.Core.dll',
-    $sourcePath,
+    $launcherSourcePath,
     $hudSourcePath,
     $dumpSourcePath
 )
@@ -36,6 +36,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Output "Built $outputPath"
+
 
 
 

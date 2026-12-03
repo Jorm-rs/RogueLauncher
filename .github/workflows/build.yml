@@ -1,0 +1,24 @@
+name: Build launcher
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7.0.1
+
+      - name: Compile launcher
+        shell: pwsh
+        run: .\build.ps1
+
+      - name: Confirm build output
+        shell: pwsh
+        run: |
+          if (-not (Test-Path .\RogueSquadronDirectLauncher.exe)) {
+            throw 'Launcher executable was not produced.'
+          }

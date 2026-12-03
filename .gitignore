@@ -1,0 +1,16 @@
+# Build outputs
+*.exe
+*.dll
+*.pdb
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Locally generated process dumps and launcher settings
+*.dmp
+hotkeys.ini
+Dumps/
+
+display.ini
